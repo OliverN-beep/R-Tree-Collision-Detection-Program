@@ -1,0 +1,9 @@
+newmtl mat_default
+Kd 0.8 0.8 0.8
+
+newmtl mat_overlapA
+Kd 1.0 0.0 0.0
+
+newmtl mat_overlapB
+Kd 0.0 0.0 1.0
+

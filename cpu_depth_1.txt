@@ -1,0 +1,8 @@
+BytesPerPage Tree1Depth Tree2Depth
+128 7 7
+256 5 5
+512 4 4
+1024 4 4
+2048 3 3
+4096 3 3
+8192 3 3

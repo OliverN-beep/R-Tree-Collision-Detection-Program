@@ -1,0 +1,8 @@
+BytesPerPage CPU_BulkInsert_Time_A_ms CPU_BulkInsert_Time_B_ms
+128 65 64
+256 49 47
+512 49 50
+1024 48 49
+2048 48 51
+4096 49 49
+8192 53 51
