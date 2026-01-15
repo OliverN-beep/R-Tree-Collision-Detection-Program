@@ -638,14 +638,15 @@ private:
 template <typename T>
 void sortByAxis(vector<Triangle<T>>& triangles, char axis)
 {
-    auto getCentroid = [axis](const Triangle<T>& t) -> double
+    auto getCentroid = [axis](const Triangle<T>& t) -> T
     {
         return (axis == 'x') ? (t.x1 + t.x2 + t.x3) / 3.0 :
                (axis == 'y') ? (t.y1 + t.y2 + t.y3) / 3.0 :
                                (t.z1 + t.z2 + t.z3) / 3.0;
     };
 
-    sort(triangles.begin(), triangles.end(), [&](const Triangle<T>& a, const Triangle<T>& b) {
+    sort(triangles.begin(), triangles.end(), [&](const Triangle<T>& a, const Triangle<T>& b)
+    {
         return getCentroid(a) < getCentroid(b);
     });
 }
@@ -686,9 +687,9 @@ void bulkLoadSTR(RTree<T>& tree, vector<Triangle<T>>& triangles)
         vector<vector<Triangle<T>>> groups;
         int groupSize = (slice.size() + G - 1) / G;
 
-        for (double i = 0; i < slice.size(); i += groupSize)
+        for (int i = 0; i < slice.size(); i += groupSize)
         {
-            groups.emplace_back(slice.begin() + i, slice.begin() + min(i + groupSize, static_cast<double>(slice.size())));
+            groups.emplace_back(slice.begin() + i, slice.begin() + min(i + groupSize, static_cast<int>(slice.size())));
         }
 
         // Process each group
@@ -827,7 +828,9 @@ vector<Triangle<T>> loadTrianglesFromOBJ(const string& filename) {
                     idx1 >= static_cast<int>(vertices.size()) ||
                     idx2 >= static_cast<int>(vertices.size())) {
                     cerr << "Error: Face index out of bounds in " << filename << ": " << line << endl;
-                    continue;                    // Skip invalid triangle
+
+                    // Skip invalid triangle
+                    continue;
                 }
 
                 // Retrieve actual vertex coordinates
@@ -927,7 +930,7 @@ void writeVisualisedOverlapOBJWithColours(
         faces.push_back({baseIdx, mat});
     }
 
-    // Write vertices
+    // Write vertices to OBJ file (always use double precision for output)
     for (const auto& vertex : vertices) {
         double x = static_cast<double>(get<0>(vertex));
         double y = static_cast<double>(get<1>(vertex));
@@ -974,7 +977,7 @@ float getAverageNodeUtilisation(const RTree<T>& tree) {
     traverse(tree.getRoot());
 
     // Return the average number of entries per node
-    return totalNodes > 0 ? static_cast<float>(totalEntries) / totalNodes : 0.0f;
+    return totalNodes > 0 ? static_cast<T>(totalEntries) / totalNodes : 0.0f;
 }
 
 // Utility to recursively compute the depth of the tree
@@ -1020,6 +1023,9 @@ int main()
     vector<Triangle<float>> trianglesA = loadTrianglesFromOBJ<float>("cdp-test-7.obj");
     vector<Triangle<float>> trianglesB = loadTrianglesFromOBJ<float>("cdp-test-7.obj");
 
+    // Offset triangles in sample B to create partial overlap scenario
+    // Every 1000th triangle remains in the same position to ensure some overlap
+    // This creates a scenario where there is a mix of overlapping and non-overlapping triangles between the two sets.
     for (size_t i = 0; i < trianglesB.size(); ++i) {
         if (i % 1000 == 0) {
             applyOffsetToTriangle(trianglesB[i], 0.0f, 0.0f, 0.0f);
