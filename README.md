@@ -1,0 +1,1 @@
+My final year university project (with some minor modifications since graduating). The purpose of this program is to efficiently query large-scale 3D meshes to find overlapping vertices, which is achieved using a kind of binary tree known as an R-Tree
